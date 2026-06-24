@@ -27,7 +27,7 @@ requests==2.31.0
 
 # HTML解析
 beautifulsoup4==4.12.2
-lxml==4.9.3
+lxml==6.1.0
 
 # 任务调度
 apscheduler==3.10.4
