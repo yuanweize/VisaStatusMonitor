@@ -34,7 +34,7 @@ apscheduler==3.10.4
 
 # 通知
 # 邮件
-aiosmtplib==3.0.1
+aiosmtplib==5.1.1
 # Telegram
 python-telegram-bot==20.7
 
