@@ -4,7 +4,8 @@
 
 from datetime import datetime, timedelta
 from typing import Optional, Union
-from jose import JWTError, jwt
+import jwt
+from jwt import PyJWTError
 from passlib.context import CryptContext
 from fastapi import HTTPException, status
 
@@ -66,10 +67,11 @@ def verify_token(token: str) -> Optional[dict]:
         payload = jwt.decode(
             token, 
             settings.SECRET_KEY, 
-            algorithms=[settings.JWT_ALGORITHM]
+            algorithms=[settings.JWT_ALGORITHM],
+            options={"require": ["exp"]}
         )
         return payload
-    except JWTError as e:
+    except PyJWTError as e:
         logger.warning(f"JWT verification failed: {e}")
         return None
     except Exception as e:
