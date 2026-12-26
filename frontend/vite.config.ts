@@ -4,15 +4,10 @@ import { resolve } from 'path'
 import AutoImport from 'unplugin-auto-import/vite'
 import Components from 'unplugin-vue-components/vite'
 import { ElementPlusResolver } from 'unplugin-vue-components/resolvers'
-import VueI18n from '@intlify/unplugin-vue-i18n/vite'
 
 export default defineConfig({
   plugins: [
     vue(),
-    VueI18n({
-      include: resolve(__dirname, 'src/locales/**'),
-      runtimeOnly: false
-    }),
     AutoImport({
       resolvers: [ElementPlusResolver()],
       imports: [

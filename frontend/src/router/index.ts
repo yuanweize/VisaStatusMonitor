@@ -45,7 +45,7 @@ const router = createRouter({
 })
 
 // 路由守卫（稍后实现认证逻辑）
-router.beforeEach((to, from, next) => {
+router.beforeEach((_to, _from, next) => {
   // TODO: 实现认证检查
   next()
 })

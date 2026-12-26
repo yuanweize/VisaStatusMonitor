@@ -8,15 +8,17 @@ const messages = {
 }
 
 // 获取浏览器语言
-function getBrowserLocale(): string {
+type Locale = 'en' | 'zh-CN'
+const supportedLocales: Locale[] = ['zh-CN', 'en']
+function getBrowserLocale(): Locale {
   const browserLang = navigator.language || (navigator as any).languages?.[0] || 'en'
   
   // 支持的语言列表
-  const supportedLocales = ['zh-CN', 'en']
+
   
   // 精确匹配
-  if (supportedLocales.includes(browserLang)) {
-    return browserLang
+  if (supportedLocales.some(locale => locale === browserLang)) {
+    return browserLang as Locale
   }
   
   // 语言代码匹配（如 zh 匹配 zh-CN）
@@ -29,9 +31,10 @@ function getBrowserLocale(): string {
 }
 
 // 从localStorage获取保存的语言设置
-function getSavedLocale(): string | null {
+function getSavedLocale(): Locale | null {
   try {
-    return localStorage.getItem('locale')
+    const saved = localStorage.getItem('locale')
+    return supportedLocales.find(locale => locale === saved) || null
   } catch {
     return null
   }
@@ -47,7 +50,7 @@ function saveLocale(locale: string): void {
 }
 
 // 获取初始语言设置
-function getInitialLocale(): string {
+function getInitialLocale(): Locale {
   return getSavedLocale() || getBrowserLocale()
 }
 

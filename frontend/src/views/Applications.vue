@@ -109,17 +109,17 @@ const addApplication = () => {
   ElMessage.success(t('applications.createSuccess'))
 }
 
-const editApplication = (app: any) => {
+const editApplication = (_app: any) => {
   // TODO: 实现编辑逻辑
   ElMessage.info(t('messages.comingSoon'))
 }
 
-const deleteApplication = (app: any) => {
+const deleteApplication = (_app: any) => {
   // TODO: 实现删除逻辑
   ElMessage.info(t('messages.comingSoon'))
 }
 
-const viewHistory = (app: any) => {
+const viewHistory = (_app: any) => {
   // TODO: 实现查看历史逻辑
   ElMessage.info(t('messages.comingSoon'))
 }
