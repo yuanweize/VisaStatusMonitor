@@ -3,9 +3,11 @@
 一个国际化的签证和居留申请状态自动查询系统，采用前后端分离架构，支持多用户的Web界面管理和托管查询服务。
 
 <div align="center">
-  <img src="docs/assets/dashboard.png" width="850" alt="VisaStatusMonitor Web 控制台面板">
-  <p><em>VisaStatusMonitor Web 控制台 — 居留与签证进度实时追踪、多用户任务调度与状态变更通知</em></p>
+  <img src="docs/assets/dashboard-zh-CN.png" width="850" alt="VisaStatusMonitor 当前中文仪表板">
+  <p><em>当前仓库前端实机浏览器截图（空白状态，无个人申请记录）；<a href="docs/assets/dashboard-en.png">English preview</a>。</em></p>
 </div>
+
+> 当前源码是开发中的原型，仪表板统计与登录流程仍有待接入后端；不要将其作为生产级签证申请服务部署。
 
 ## 功能特性
 
