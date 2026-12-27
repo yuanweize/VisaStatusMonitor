@@ -87,9 +87,10 @@ async def add_process_time_header(request: Request, call_next):
 # 全局异常处理器
 @app.exception_handler(HTTPException)
 async def http_exception_handler(request: Request, exc: HTTPException):
-    logger.warning(f"HTTP {exc.status_code}: {exc.detail} - {request.url}")
+    logger.warning(f"HTTP {exc.status_code}: {exc.detail} - {request.url.path}")
     return JSONResponse(
         status_code=exc.status_code,
+        headers=exc.headers,
         content={
             "error": True,
             "message": exc.detail,
@@ -101,13 +102,13 @@ async def http_exception_handler(request: Request, exc: HTTPException):
 
 @app.exception_handler(RequestValidationError)
 async def validation_exception_handler(request: Request, exc: RequestValidationError):
-    logger.warning(f"Validation error: {exc.errors()} - {request.url}")
+    logger.warning(f"Validation error: {request.url.path}")
     return JSONResponse(
         status_code=422,
         content={
             "error": True,
             "message": "请求数据验证失败",
-            "details": exc.errors(),
+            "details": [{"loc": e["loc"], "type": e["type"]} for e in exc.errors()],
             "status_code": 422,
             "path": str(request.url.path)
         }
@@ -116,7 +117,7 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
 
 @app.exception_handler(Exception)
 async def general_exception_handler(request: Request, exc: Exception):
-    logger.error(f"Unhandled exception: {str(exc)} - {request.url}")
+    logger.error(f"Unhandled exception: {str(exc)} - {request.url.path}")
     logger.error(traceback.format_exc())
     
     if settings.DEBUG:

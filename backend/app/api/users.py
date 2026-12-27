@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.core.deps import get_current_active_user, get_user_locale
+from app.core.deps import get_current_active_user, get_user_locale, require_admin
 from app.core.i18n import get_i18n_manager
 from app.schemas.user import UserUpdate, UserResponse
 from app.schemas.common import ResponseModel, PaginatedResponse
@@ -60,12 +60,10 @@ async def get_users(
     skip: int = Query(0, ge=0, description="跳过的记录数"),
     limit: int = Query(10, ge=1, le=100, description="返回的记录数"),
     active_only: bool = Query(True, description="是否只返回活跃用户"),
-    current_user: User = Depends(get_current_active_user),
+    current_user: User = Depends(require_admin),
     db: Session = Depends(get_db)
 ):
     """获取用户列表（管理员功能）"""
-    # 这里可以添加管理员权限检查
-    # 目前简单实现，所有认证用户都可以查看
     
     user_service = UserService(db)
     users = user_service.get_users(skip=skip, limit=limit, active_only=active_only)
@@ -93,6 +91,8 @@ async def get_user_by_id(
     i18n = Depends(get_i18n_manager)
 ):
     """根据ID获取用户信息"""
+    if user_id != current_user.id:
+        require_admin(current_user)
     user_service = UserService(db)
     user = user_service.get_user_by_id(user_id)
     
@@ -108,7 +108,7 @@ async def get_user_by_id(
 @router.delete("/{user_id}", response_model=ResponseModel)
 async def deactivate_user(
     user_id: int,
-    current_user: User = Depends(get_current_active_user),
+    current_user: User = Depends(require_admin),
     db: Session = Depends(get_db),
     locale: str = Depends(get_user_locale),
     i18n = Depends(get_i18n_manager)
@@ -141,7 +141,7 @@ async def deactivate_user(
 @router.post("/{user_id}/activate", response_model=ResponseModel)
 async def activate_user(
     user_id: int,
-    current_user: User = Depends(get_current_active_user),
+    current_user: User = Depends(require_admin),
     db: Session = Depends(get_db),
     locale: str = Depends(get_user_locale),
     i18n = Depends(get_i18n_manager)

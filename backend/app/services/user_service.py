@@ -69,11 +69,11 @@ class UserService:
             
         except IntegrityError as e:
             self.db.rollback()
-            logger.error(f"Database integrity error creating user: {e}")
+            logger.warning("Database integrity error creating user")
             raise ConflictException("User with this username or email already exists")
         except Exception as e:
             self.db.rollback()
-            logger.error(f"Error creating user: {e}")
+            logger.error("Error creating user")
             raise
     
     def get_user_by_id(self, user_id: int) -> Optional[User]:
@@ -154,11 +154,11 @@ class UserService:
             
         except IntegrityError as e:
             self.db.rollback()
-            logger.error(f"Database integrity error updating user: {e}")
+            logger.warning("Database integrity error updating user")
             raise ConflictException("Email already exists")
         except Exception as e:
             self.db.rollback()
-            logger.error(f"Error updating user: {e}")
+            logger.error("Error updating user")
             raise
     
     def delete_user(self, user_id: int) -> bool:

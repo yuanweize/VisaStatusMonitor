@@ -21,8 +21,8 @@ class UserCreate(UserBase):
     
     @validator('password')
     def validate_password(cls, v):
-        if len(v) < 6:
-            raise ValueError('Password must be at least 6 characters long')
+        if len(v) < 6 or len(v.encode("utf-8")) > 72:
+            raise ValueError('Password must be at least 6 characters and at most 72 UTF-8 bytes')
         return v
     
     @validator('username')
@@ -65,6 +65,7 @@ class UserResponse(BaseModel):
 class TokenResponse(BaseModel):
     """令牌响应模式"""
     access_token: str
+    refresh_token: str
     token_type: str = "bearer"
     expires_in: int
     user: UserResponse

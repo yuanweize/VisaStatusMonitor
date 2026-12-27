@@ -79,7 +79,7 @@ JWT_ALGORITHM=HS256
 JWT_EXPIRE_MINUTES=30
 
 # 数据库配置
-DATABASE_URL=sqlite:///./data/visa_monitor.db
+DATABASE_URL=sqlite:///./data/visa_checker.db
 
 # CORS配置
 CORS_ORIGINS=http://localhost:3000,http://localhost:5173
@@ -101,7 +101,7 @@ QUERY_TIMEOUT_SECONDS=30
 """
         
         try:
-            with open(env_file, 'w', encoding='utf-8') as f:
+            with os.fdopen(os.open(env_file, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600), 'w', encoding='utf-8') as f:
                 f.write(default_config)
             logger.info(f"Default configuration created at {env_file}")
             logger.warning("Please review and update the configuration file before running in production")

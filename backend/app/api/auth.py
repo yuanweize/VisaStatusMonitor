@@ -2,7 +2,7 @@
 认证API路由
 """
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Body, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
@@ -104,7 +104,7 @@ async def get_current_user_info(
 
 @router.post("/refresh", response_model=TokenResponse)
 async def refresh_access_token(
-    refresh_token: str,
+    refresh_token: str = Body(embed=True),
     db: Session = Depends(get_db),
     locale: str = Depends(get_user_locale),
     i18n = Depends(get_i18n_manager)
@@ -127,8 +127,8 @@ async def refresh_access_token(
 
 @router.post("/change-password", response_model=ResponseModel)
 async def change_password(
-    old_password: str,
-    new_password: str,
+    old_password: str = Body(),
+    new_password: str = Body(),
     current_user: User = Depends(get_current_active_user),
     db: Session = Depends(get_db),
     locale: str = Depends(get_user_locale),
