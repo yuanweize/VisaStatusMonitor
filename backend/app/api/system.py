@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.core.deps import get_user_locale
+from app.core.deps import get_user_locale, require_admin
 from app.core.i18n import get_i18n_manager
 from app.plugins.plugin_manager import get_plugin_manager
 from app.services.query_engine import QueryEngine
@@ -103,6 +103,7 @@ async def get_plugin_info(
 @router.post("/plugins/{country_code}/test")
 async def test_plugin_connection(
     country_code: str,
+    _admin = Depends(require_admin),
     locale: str = Depends(get_user_locale),
     i18n = Depends(get_i18n_manager)
 ):
@@ -131,6 +132,7 @@ async def test_plugin_connection(
 @router.get("/statistics")
 async def get_system_statistics(
     db: Session = Depends(get_db),
+    _admin = Depends(require_admin),
     locale: str = Depends(get_user_locale),
     i18n = Depends(get_i18n_manager)
 ):

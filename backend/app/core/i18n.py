@@ -24,10 +24,9 @@ class I18nManager:
     
     def load_translations(self):
         """加载所有翻译文件"""
-        locales_dir = Path("app/locales")
+        locales_dir = Path(__file__).resolve().parents[1] / "locales"
         
         # 确保locales目录存在
-        locales_dir.mkdir(exist_ok=True)
         
         for locale in self.supported_locales:
             file_path = locales_dir / f"{locale}.json"

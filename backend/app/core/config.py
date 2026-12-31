@@ -2,9 +2,10 @@
 应用配置管理
 """
 
-from pydantic_settings import BaseSettings
+from pydantic_settings import BaseSettings, NoDecode
 from pydantic import validator, Field
-from typing import List, Optional
+from typing import Annotated, List, Optional
+import json
 import os
 import secrets
 
@@ -21,12 +22,13 @@ class Settings(BaseSettings):
     SECRET_KEY: str = Field(default_factory=lambda: secrets.token_urlsafe(32))
     JWT_ALGORITHM: str = "HS256"
     JWT_EXPIRE_MINUTES: int = 30
+    ADMIN_USER_IDS: str = ""  # comma separated existing user IDs; empty denies admin operations
     
     # 数据库配置
     DATABASE_URL: str = "sqlite:///./data/visa_checker.db"
     
     # CORS配置
-    CORS_ORIGINS: List[str] = ["http://localhost:3000", "http://localhost:5173"]
+    CORS_ORIGINS: Annotated[List[str], NoDecode] = ["http://localhost:3000", "http://localhost:5173"]
     
     # 日志配置
     LOG_LEVEL: str = "INFO"
@@ -49,12 +51,12 @@ class Settings(BaseSettings):
     
     # 国际化配置
     DEFAULT_LOCALE: str = "en"
-    SUPPORTED_LOCALES: List[str] = ["zh-CN", "en"]
+    SUPPORTED_LOCALES: Annotated[List[str], NoDecode] = ["zh-CN", "en"]
     
-    @validator('CORS_ORIGINS', pre=True)
-    def parse_cors_origins(cls, v):
+    @validator('CORS_ORIGINS', 'SUPPORTED_LOCALES', pre=True)
+    def parse_string_lists(cls, v):
         if isinstance(v, str):
-            return [origin.strip() for origin in v.split(',')]
+            return json.loads(v) if v.lstrip().startswith("[") else [origin.strip() for origin in v.split(',') if origin.strip()]
         return v
     
     @validator('SECRET_KEY')

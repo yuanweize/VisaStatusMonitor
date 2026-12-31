@@ -9,6 +9,7 @@ import os
 from typing import Optional
 
 from app.core.config import settings
+from app.core.deps import require_admin
 from app.core.scheduler import scheduler
 from app.core.database import get_database_info, check_database_connection
 from app.core.i18n import get_i18n_manager
@@ -46,6 +47,7 @@ async def health_check(
 
 @router.get("/health/detailed")
 async def detailed_health_check(
+    _admin = Depends(require_admin),
     locale: str = Depends(get_user_locale),
     i18n = Depends(get_i18n_manager)
 ):

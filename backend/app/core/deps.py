@@ -8,7 +8,8 @@ from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.core.security import verify_token
+import hmac
+from app.core.security import verify_token, credential_version
 from app.models.user import User
 from app.core.i18n import get_i18n_manager
 from app.utils.logger import setup_logger
@@ -47,7 +48,7 @@ def get_current_user(
     
     # 验证令牌
     payload = verify_token(credentials.credentials)
-    if not payload:
+    if not payload or payload.get("type") != "access":
         raise credentials_exception
     
     # 获取用户ID
@@ -57,12 +58,13 @@ def get_current_user(
     
     try:
         user_id = int(user_id)
-    except ValueError:
+    except (ValueError, TypeError):
         raise credentials_exception
     
     # 查询用户
     user = db.query(User).filter(User.id == user_id).first()
-    if user is None:
+    if (user is None or not isinstance(payload.get("cv"), str)
+            or not hmac.compare_digest(payload["cv"], credential_version(user.password_hash))):
         raise credentials_exception
     
     # 检查用户是否激活
@@ -154,8 +156,15 @@ def require_permissions(*permissions: str):
     def permission_checker(
         current_user: User = Depends(get_current_active_user)
     ) -> User:
-        # 这里可以实现具体的权限检查逻辑
-        # 目前简单返回用户，未来可以扩展角色和权限系统
+        if permissions:
+            return require_admin(current_user)
         return current_user
     
     return permission_checker
+
+def require_admin(current_user: User = Depends(get_current_active_user)) -> User:
+    """Only operator-configured primary keys, never self-registered roles."""
+    from app.core.config import settings
+    if str(current_user.id) not in {x.strip() for x in settings.ADMIN_USER_IDS.split(",") if x.strip()}:
+        raise HTTPException(status_code=403, detail="Administrator required")
+    return current_user

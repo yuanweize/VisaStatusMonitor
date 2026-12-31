@@ -6,7 +6,9 @@ from datetime import datetime, timedelta
 from typing import Optional, Union
 import jwt
 from jwt import PyJWTError
-from passlib.context import CryptContext
+import bcrypt
+import hashlib
+import hmac
 from fastapi import HTTPException, status
 
 from app.core.config import settings
@@ -15,7 +17,8 @@ from app.utils.logger import setup_logger
 logger = setup_logger(__name__)
 
 # 密码加密上下文
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+def credential_version(password_hash: str) -> str:
+    return hmac.new(settings.SECRET_KEY.encode(), password_hash.encode(), hashlib.sha256).hexdigest()
 
 
 def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -> str:
@@ -36,6 +39,7 @@ def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -
     else:
         expire = datetime.utcnow() + timedelta(minutes=settings.JWT_EXPIRE_MINUTES)
     
+    to_encode.setdefault("type", "access")
     to_encode.update({"exp": expire})
     
     try:
@@ -90,7 +94,7 @@ def get_password_hash(password: str) -> str:
         密码哈希
     """
     try:
-        return pwd_context.hash(password)
+        return bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt()).decode("ascii")
     except Exception as e:
         logger.error(f"Failed to hash password: {e}")
         raise HTTPException(
@@ -111,7 +115,7 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
         验证结果
     """
     try:
-        return pwd_context.verify(plain_password, hashed_password)
+        return bcrypt.checkpw(plain_password.encode("utf-8"), hashed_password.encode("ascii"))
     except Exception as e:
         logger.error(f"Password verification error: {e}")
         return False
@@ -150,7 +154,7 @@ def verify_password_reset_token(token: str) -> Optional[str]:
     return None
 
 
-def create_refresh_token(user_id: int) -> str:
+def create_refresh_token(user_id: int, credential: Optional[str] = None) -> str:
     """
     创建刷新令牌
     
@@ -162,7 +166,7 @@ def create_refresh_token(user_id: int) -> str:
     """
     delta = timedelta(days=7)  # 刷新令牌7天有效
     return create_access_token(
-        data={"sub": str(user_id), "type": "refresh"}, 
+        data={"sub": str(user_id), "type": "refresh", "cv": credential},
         expires_delta=delta
     )
 
