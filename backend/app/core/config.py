@@ -51,10 +51,10 @@ class Settings(BaseSettings):
     
     # 国际化配置
     DEFAULT_LOCALE: str = "en"
-    SUPPORTED_LOCALES: List[str] = ["zh-CN", "en"]
+    SUPPORTED_LOCALES: Annotated[List[str], NoDecode] = ["zh-CN", "en"]
     
-    @validator('CORS_ORIGINS', pre=True)
-    def parse_cors_origins(cls, v):
+    @validator('CORS_ORIGINS', 'SUPPORTED_LOCALES', pre=True)
+    def parse_string_lists(cls, v):
         if isinstance(v, str):
             return json.loads(v) if v.lstrip().startswith("[") else [origin.strip() for origin in v.split(',') if origin.strip()]
         return v

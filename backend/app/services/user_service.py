@@ -56,8 +56,8 @@ class UserService:
                 username=user_data.username,
                 email=user_data.email,
                 password_hash=hashed_password,
-                preferred_language=user_data.preferred_language,
-                timezone=user_data.timezone
+                preferred_language=user_data.preferred_language if user_data.preferred_language is not None else "en",
+                timezone=user_data.timezone if user_data.timezone is not None else "UTC"
             )
             
             self.db.add(db_user)
@@ -144,6 +144,8 @@ class UserService:
             # 更新用户信息
             update_data = user_data.dict(exclude_unset=True)
             for field, value in update_data.items():
+                if value is None and field in ("preferred_language", "timezone"):
+                    value = "en" if field == "preferred_language" else "UTC"
                 setattr(user, field, value)
             
             self.db.commit()

@@ -2,7 +2,7 @@
 用户相关Pydantic模式
 """
 
-from pydantic import BaseModel, EmailStr, validator
+from pydantic import BaseModel, EmailStr, validator, field_validator
 from typing import Optional
 from datetime import datetime
 
@@ -57,7 +57,16 @@ class UserResponse(BaseModel):
     is_active: bool
     created_at: datetime
     updated_at: datetime
-    
+
+    @field_validator("preferred_language", "timezone", mode="before")
+    @classmethod
+    def default_nullable_profile_field(cls, value, info):
+        # Older database rows may have explicit NULL values. Keep the public
+        # response contract string-valued without mutating those rows at login.
+        if value is None:
+            return "en" if info.field_name == "preferred_language" else "UTC"
+        return value
+
     class Config:
         from_attributes = True
 

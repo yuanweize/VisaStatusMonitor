@@ -42,6 +42,25 @@ if __name__ == "__main__":
             b = bearer(bob["access_token"])
             bid = bob["user"]["id"]
             assert c.get("/api/auth/me", headers=a).json()["username"] == "alice"
+            assert c.put("/api/users/profile", headers=a,
+                         json={"timezone": None, "preferred_language": None}).status_code == 200
+            assert login("alice")["user"]["timezone"] == "UTC"
+            assert login("alice")["user"]["preferred_language"] == "en"
+            # Simulate a pre-existing database row written by an older release.
+            from app.core.database import SessionLocal
+            from app.models.user import User
+            with SessionLocal() as db:
+                row = db.get(User, alice["user"]["id"])
+                row.timezone = None
+                row.preferred_language = None
+                db.commit()
+            legacy = login("alice")
+            assert legacy["user"]["timezone"] == "UTC"
+            assert legacy["user"]["preferred_language"] == "en"
+            refreshed = c.post("/api/auth/refresh", json={"refresh_token": legacy["refresh_token"]})
+            assert refreshed.status_code == 200, refreshed.text
+            assert refreshed.json()["user"]["timezone"] == "UTC"
+            assert c.get("/api/auth/me", headers=a).json()["preferred_language"] == "en"
             assert c.get("/api/auth/me", headers=bearer(alice["refresh_token"])).status_code == 401
             assert c.get("/api/auth/me", headers=bearer(generate_password_reset_token("alice@example.com"))).status_code == 401
             assert c.post("/api/auth/refresh", json={"refresh_token": alice["access_token"]}).status_code == 401

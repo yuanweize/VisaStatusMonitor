@@ -21,7 +21,7 @@ router = APIRouter()
 
 
 @router.post("/register", response_model=ResponseModel)
-async def register(
+def register(
     user_data: UserCreate,
     db: Session = Depends(get_db),
     locale: str = Depends(get_user_locale),
@@ -47,7 +47,7 @@ async def register(
 
 
 @router.post("/login", response_model=TokenResponse)
-async def login(
+def login(
     login_data: UserLogin,
     db: Session = Depends(get_db),
     locale: str = Depends(get_user_locale),
@@ -70,7 +70,7 @@ async def login(
 
 
 @router.post("/logout", response_model=ResponseModel)
-async def logout(
+def logout(
     current_user: User = Depends(get_current_active_user),
     db: Session = Depends(get_db),
     locale: str = Depends(get_user_locale),
@@ -95,7 +95,7 @@ async def logout(
 
 
 @router.get("/me", response_model=UserResponse)
-async def get_current_user_info(
+def get_current_user_info(
     current_user: User = Depends(get_current_active_user)
 ):
     """获取当前用户信息"""
@@ -103,7 +103,7 @@ async def get_current_user_info(
 
 
 @router.post("/refresh", response_model=TokenResponse)
-async def refresh_access_token(
+def refresh_access_token(
     refresh_token: str = Body(embed=True),
     db: Session = Depends(get_db),
     locale: str = Depends(get_user_locale),
@@ -126,7 +126,7 @@ async def refresh_access_token(
 
 
 @router.post("/change-password", response_model=ResponseModel)
-async def change_password(
+def change_password(
     old_password: str = Body(),
     new_password: str = Body(),
     current_user: User = Depends(get_current_active_user),
